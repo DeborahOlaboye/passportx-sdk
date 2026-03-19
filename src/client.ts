@@ -172,4 +172,106 @@ export class PassportX {
       throw error;
     }
   }
+
+  /**
+   * Get information about a community
+   *
+   * @param idOrSlug - Community ID or slug
+   * @returns Community information
+   */
+  async getCommunity(idOrSlug: string): Promise<Community> {
+    const response = await this.client.get<ApiResponse<Community>>(
+      `/api/communities/${idOrSlug}`
+    );
+    return response.data.data!;
+  }
+
+  /**
+   * Get all badge templates for a community
+   *
+   * @param communityId - Community ID
+   * @returns Array of badge templates
+   */
+  async getCommunityBadges(communityId: string): Promise<BadgeTemplate[]> {
+    const response = await this.client.get<BadgeTemplate[]>(
+      `/api/badges/templates/community/${communityId}`
+    );
+    return response.data;
+  }
+
+  /**
+   * Get community members
+   *
+   * @param communityId - Community ID
+   * @param options - Query options for pagination
+   * @returns Paginated list of community members
+   */
+  async getCommunityMembers(
+    communityId: string,
+    options: QueryOptions = {}
+  ): Promise<PaginatedResponse<any>> {
+    const params = new URLSearchParams();
+
+    if (options.limit) params.append('limit', options.limit.toString());
+    if (options.offset) params.append('offset', options.offset.toString());
+
+    const response = await this.client.get<ApiResponse<PaginatedResponse<any>>>(
+      `/api/communities/${communityId}/members?${params.toString()}`
+    );
+
+    return response.data.data!;
+  }
+
+  /**
+   * List all public communities
+   *
+   * @param options - Query options for filtering and pagination
+   * @returns Paginated list of communities
+   */
+  async listCommunities(
+    options: QueryOptions & { search?: string; tags?: string[] } = {}
+  ): Promise<PaginatedResponse<Community>> {
+    const params = new URLSearchParams();
+
+    if (options.limit) params.append('limit', options.limit.toString());
+    if (options.offset) params.append('offset', options.offset.toString());
+    if (options.search) params.append('search', options.search);
+    if (options.tags) params.append('tags', options.tags.join(','));
+
+    const response = await this.client.get<
+      ApiResponse<PaginatedResponse<Community>>
+    >(`/api/communities?${params.toString()}`);
+
+    return response.data.data!;
+  }
+
+  /**
+   * Get community analytics
+   *
+   * @param communityId - Community ID
+   * @returns Community analytics data
+   */
+  async getCommunityAnalytics(communityId: string): Promise<any> {
+    const response = await this.client.get<ApiResponse<any>>(
+      `/api/communities/${communityId}/analytics`
+    );
+    return response.data.data!;
+  }
+
+  /**
+   * Get community leaderboard
+   *
+   * @param communityId - Community ID
+   * @param limit - Number of top users to return
+   * @returns Array of top badge earners
+   */
+  async getCommunityLeaderboard(
+    communityId: string,
+    limit = 10
+  ): Promise<any[]> {
+    const response = await this.client.get<ApiResponse<any[]>>(
+      `/api/communities/${communityId}/leaderboard?limit=${limit}`
+    );
+    return response.data.data!;
+  }
 }
