@@ -134,3 +134,83 @@ export interface BadgeWithTemplate extends Badge {
   /** Template details */
   template: BadgeTemplate;
 }
+
+/**
+ * Community theme configuration
+ */
+export interface CommunityTheme {
+  primaryColor: string;
+  secondaryColor: string;
+  backgroundColor: string;
+  textColor: string;
+  borderRadius: string;
+  logo?: {
+    url: string;
+    width?: number;
+    height?: number;
+  };
+  bannerImage?: {
+    url: string;
+    width?: number;
+    height?: number;
+  };
+}
+
+/**
+ * Community information
+ */
+export interface Community {
+  /** Unique community ID */
+  id: string;
+
+  /** Community name */
+  name: string;
+
+  /** URL-friendly slug */
+  slug: string;
+
+  /** Community description */
+  description: string;
+
+  /** Extended about information */
+  about?: string;
+
+  /** Community website */
+  website?: string;
+
+  /** Community admin addresses */
+  admins: string[];
+
+  /** Theme configuration */
+  theme: CommunityTheme;
+
+  /** Social media links */
+  socialLinks?: {
+    twitter?: string;
+    discord?: string;
+    telegram?: string;
+    github?: string;
+    linkedin?: string;
+  };
+
+  /** Number of community members */
+  memberCount: number;
+
+  /** Array of badge template IDs */
+  badgeTemplates: string[];
+
+  /** Whether community is public */
+  isPublic: boolean;
+
+  /** Whether community is active */
+  isActive: boolean;
+
+  /** Community tags */
+  tags: string[];
+
+  /** Creation date */
+  createdAt: Date;
+
+  /** Last update date */
+  updatedAt: Date;
+}
