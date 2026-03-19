@@ -214,3 +214,92 @@ export interface Community {
   /** Last update date */
   updatedAt: Date;
 }
+
+/**
+ * Pagination information
+ */
+export interface Pagination {
+  /** Total number of items */
+  total: number;
+
+  /** Number of items per page */
+  limit: number;
+
+  /** Offset from start */
+  offset: number;
+
+  /** Whether there are more items */
+  hasMore: boolean;
+}
+
+/**
+ * Paginated response wrapper
+ */
+export interface PaginatedResponse<T> {
+  /** Response data */
+  data: T[];
+
+  /** Pagination information */
+  pagination: Pagination;
+}
+
+/**
+ * API response wrapper
+ */
+export interface ApiResponse<T> {
+  /** Whether request was successful */
+  success: boolean;
+
+  /** Response data */
+  data?: T;
+
+  /** Error message if failed */
+  message?: string;
+}
+
+/**
+ * Query options for filtering results
+ */
+export interface QueryOptions {
+  /** Number of items to return */
+  limit?: number;
+
+  /** Offset from start */
+  offset?: number;
+
+  /** Sort field */
+  sortBy?: string;
+
+  /** Sort direction */
+  sortOrder?: 'asc' | 'desc';
+}
+
+/**
+ * Badge query filters
+ */
+export interface BadgeQueryOptions extends QueryOptions {
+  /** Filter by category */
+  category?: BadgeCategory;
+
+  /** Filter by level */
+  level?: number;
+
+  /** Filter by community ID */
+  communityId?: string;
+}
+
+/**
+ * SDK Error class
+ */
+export class PassportXError extends Error {
+  constructor(
+    message: string,
+    public code?: string,
+    public statusCode?: number,
+    public details?: any
+  ) {
+    super(message);
+    this.name = 'PassportXError';
+    Object.setPrototypeOf(this, PassportXError.prototype);
+  }
+}
