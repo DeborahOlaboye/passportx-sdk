@@ -91,4 +91,85 @@ export class PassportX {
       return new PassportXError(error.message, 'REQUEST_ERROR');
     }
   }
+
+  /**
+   * Get all badges for a specific user
+   *
+   * @param address - Stacks address of the user
+   * @param options - Query options for filtering and pagination
+   * @returns Array of badges owned by the user
+   */
+  async getUserBadges(
+    address: string,
+    options: BadgeQueryOptions = {}
+  ): Promise<BadgeWithTemplate[]> {
+    const params = new URLSearchParams();
+
+    if (options.limit) params.append('limit', options.limit.toString());
+    if (options.offset) params.append('offset', options.offset.toString());
+    if (options.category) params.append('category', options.category);
+    if (options.level) params.append('level', options.level.toString());
+    if (options.communityId) params.append('communityId', options.communityId);
+
+    const response = await this.client.get<BadgeWithTemplate[]>(
+      `/api/users/${address}/badges?${params.toString()}`
+    );
+
+    return response.data;
+  }
+
+  /**
+   * Get detailed information about a specific badge
+   *
+   * @param badgeId - Unique badge ID
+   * @returns Badge information with template details
+   */
+  async getBadge(badgeId: string): Promise<BadgeWithTemplate> {
+    const response = await this.client.get<BadgeWithTemplate>(
+      `/api/badges/${badgeId}`
+    );
+    return response.data;
+  }
+
+  /**
+   * Get metadata for a specific badge
+   *
+   * @param badgeId - Unique badge ID
+   * @returns Badge metadata including level, category, and timestamp
+   */
+  async getBadgeMetadata(badgeId: string) {
+    const badge = await this.getBadge(badgeId);
+    return badge.metadata;
+  }
+
+  /**
+   * Get a specific badge template
+   *
+   * @param templateId - Template ID
+   * @returns Badge template information
+   */
+  async getBadgeTemplate(templateId: string): Promise<BadgeTemplate> {
+    const response = await this.client.get<BadgeTemplate>(
+      `/api/badges/templates/${templateId}`
+    );
+    return response.data;
+  }
+
+  /**
+   * Verify a badge exists and is valid
+   *
+   * @param badgeId - Badge ID to verify
+   * @returns Whether the badge is valid
+   */
+  async verifyBadge(badgeId: string): Promise<boolean> {
+    try {
+      await this.getBadge(badgeId);
+      return true;
+    } catch (error) {
+      if (error instanceof PassportXError && error.statusCode === 404) {
+        return false;
+      }
+      throw error;
+    }
+  }
 }
